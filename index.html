@@ -1,152 +1,441 @@
 
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#153e32"><title>Quản lý nhân sự</title>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#153e32">
+<title>Quản lý nhân sự</title>
 <style>
-:root{--bg:#f3f6f4;--card:#fff;--ink:#18352c;--green:#1d4537;--line:#dce5e0;--muted:#65736d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17251f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#153e32;color:white;padding:24px 20px 20px;position:sticky;top:0;z-index:2}header h1{margin:0;font-size:25px}header p{margin:8px 0 0;color:#d0e0d8}.wrap{padding:16px;max-width:1100px;margin:auto}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat,.panel{background:white;border-radius:20px;padding:18px;box-shadow:0 2px 8px #00000008}.stat span{color:var(--muted)}.stat strong{display:block;font-size:30px;margin-top:8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.btn{border:0;border-radius:13px;padding:12px 16px;font-size:16px;font-weight:650;background:var(--green);color:white;cursor:pointer}.btn.secondary{background:white;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#a83232}.btn:active{transform:scale(.98)}.panel{margin:14px 0}.panel h2{margin:0 0 14px;font-size:20px}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.controls select,.controls input{padding:11px;border:1px solid var(--line);border-radius:10px;background:white;font-size:15px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;min-width:100%;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1;min-width:150px}thead th{background:#f0f5f2}td.person{font-weight:700;text-align:left}td.person small{display:block;color:var(--muted);font-weight:400;margin-top:4px}.day{border:0;border-radius:9px;min-width:38px;min-height:38px;background:#f2f4f3;font-weight:700;cursor:pointer}.day.L{background:#d8efdf;color:#176c35}.day.O{background:#fbe5c7;color:#8c4d00}.day.P{background:#e8ddf8;color:#6844a0}.day.K{background:#dbe5ef;color:#36566e}.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.legend span{border-radius:10px;padding:7px 10px;font-size:13px;background:#f2f4f3}.hidden{display:none!important}.modal-backdrop{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal{background:white;border-radius:24px;width:min(100%,500px);padding:22px;box-shadow:0 20px 60px #0003}.modal h2{margin:0 0 18px}.modal input,.modal select{width:100%;font-size:17px;padding:15px;margin:0 0 12px;border:1px solid var(--line);border-radius:13px}.modal-actions{display:flex;gap:10px;flex-wrap:wrap}.foot{color:var(--muted);font-size:13px;padding:12px 0 30px}.tabs{display:flex;gap:8px;margin:12px 0}.tabbtn{flex:1}.empty{padding:20px;text-align:center;color:var(--muted)}
-</style></head><body>
-<header><h1>📋 Quản Lý Nhân Sự</h1><p>Lịch làm việc · OFF · Theo đội · Thống kê</p></header>
-<div class="wrap"><div class="stats" id="stats"></div><div class="toolbar"><button class="btn" id="addBtn">＋ Thêm nhân sự</button><button class="btn secondary" id="scheduleTab">📅 Lịch tháng</button><button class="btn secondary" id="peopleTab">👥 Nhân sự</button><button class="btn secondary" id="teamsTab">🧰 Theo đội</button></div>
-<section class="panel" id="schedulePanel"><h2>Lịch làm việc</h2><div class="controls"><input type="month" id="month"><select id="teamFilter"><option value="">Tất cả các đội</option></select><button class="btn secondary" id="copyPrev">Sao chép tháng trước</button></div><div class="legend"><span>🟢 L · Làm</span><span>🟠 O · OFF</span><span>🟣 P · Phép</span><span>🔵 K · Khác</span></div><div class="tablewrap" id="roster"></div><p>Chạm vào ô ngày để chuyển trạng thái: L → O → P → K → trống.</p></section>
-<section class="panel hidden" id="peoplePanel"><h2>Danh sách nhân sự</h2><div id="peopleList"></div></section><section class="panel hidden" id="teamsPanel"><h2>Danh sách đội</h2><div id="teamList"></div></section><div class="foot">Dữ liệu được lưu trên trình duyệt của thiết bị này. Hãy xuất hoặc sao lưu định kỳ.</div></div>
-<div id="modalBackdrop" class="modal-backdrop hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">Thêm nhân sự</h2><input id="nameInput" placeholder="Họ và tên" autocomplete="name"><input id="roleInput" placeholder="Chức vụ (tài xế, vận hành...)"/><input id="teamInput" list="teamChoices" placeholder="Tên đội (chọn hoặc nhập)"><datalist id="teamChoices"></datalist><div class="modal-actions"><button class="btn" id="saveBtn">Lưu nhân sự</button><button class="btn secondary" id="cancelBtn">Hủy</button></div></div></div>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f4;color:#17251f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:#153e32;color:white;padding:22px 16px}
+header h1{margin:0;font-size:24px}
+header p{margin:6px 0 0}
+.wrap{max-width:1100px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat,.panel{background:white;border-radius:18px;padding:16px;margin-bottom:12px}
+.stat span{color:#68756f}
+.stat strong{display:block;font-size:28px;margin-top:6px}
+button,input,select{font-size:16px}
+button{border:0;border-radius:12px;padding:12px;background:#153e32;color:white;cursor:pointer}
+button.secondary{background:white;color:#18352c;border:1px solid #dce5e0}
+button.danger{background:#b83232}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input,select{border:1px solid #dce5e0;border-radius:12px;padding:12px;background:white;max-width:100%}
+.panel h2{margin-top:0}
+.tablewrap{overflow:auto;border:1px solid #dce5e0;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #e2e8e4;padding:6px;text-align:center}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white;min-width:150px;z-index:1}
+thead th{background:#edf3ef}
+.person{font-weight:bold}
+.person small{display:block;font-weight:normal;color:#68756f;margin-top:3px}
+.day{width:36px;height:36px;padding:0;border-radius:8px}
+.day.L{background:#d8efdf;color:#176c35}
+.day.O{background:#fbe5c7;color:#8c4d00}
+.day.P{background:#e8ddf8;color:#6844a0}
+.day.K{background:#dbe5ef;color:#36566e}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1}
+.hidden{display:none!important}
+#modalBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:15px}
+#modalBox{background:white;border-radius:22px;padding:22px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+#modalBox h2{margin-top:0}
+#modalBox input{width:100%;margin:0 0 12px;padding:14px}
+.modalActions{display:flex;gap:10px}
+.modalActions button{flex:1}
+.teamrow{padding:12px;border-bottom:1px solid #e2e8e4}
+.small{font-size:13px;color:#68756f}
+.empty{text-align:center;padding:20px;color:#68756f}
+@media(min-width:750px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+
+<body>
+<header>
+<h1>📋 Quản Lý Nhân Sự</h1>
+<p>Lịch làm việc · OFF · Theo đội · Thống kê</p>
+</header>
+
+<div class="wrap">
+<div id="stats" class="stats"></div>
+
+<div class="toolbar">
+<button onclick="openPerson()">＋ Thêm nhân sự</button>
+<button class="secondary" onclick="backupData()">Sao lưu</button>
+<button class="secondary" onclick="exportCSV()">Xuất CSV</button>
+<button class="secondary" onclick="restoreFile.click()">Khôi phục</button>
+<input type="file" id="restoreFile" accept=".json" style="display:none">
+</div>
+
+<div class="tabs">
+<button onclick="showTab('schedulePanel')">📅 Lịch tháng</button>
+<button onclick="showTab('peoplePanel')">👥 Nhân sự</button>
+<button onclick="showTab('teamsPanel')">🧰 Đội</button>
+</div>
+
+<section class="panel" id="schedulePanel">
+<h2>Lịch làm việc</h2>
+<div class="controls">
+<input type="month" id="month">
+<select id="teamFilter"><option value="">Tất cả đội</option></select>
+<button class="secondary" onclick="copyPrevious()">Sao chép tháng trước</button>
+</div>
+<p class="small">L: Làm · O: OFF · P: Phép · K: Khác</p>
+<div class="tablewrap" id="roster"></div>
+</section>
+
+<section class="panel hidden" id="peoplePanel">
+<h2>Danh sách nhân sự</h2>
+<div id="peopleList"></div>
+</section>
+
+<section class="panel hidden" id="teamsPanel">
+<h2>Quản lý đội</h2>
+<div class="controls">
+<input id="newTeam" placeholder="Tên đội mới">
+<button onclick="addTeam()">Thêm đội</button>
+</div>
+<div id="teamList"></div>
+</section>
+
+<p class="small">Dữ liệu lưu trong trình duyệt. Hãy sao lưu định kỳ.</p>
+</div>
+
+<!-- HỘP THÊM NHÂN SỰ -->
+<div id="modalBackdrop" style="display:none">
+<div id="modalBox">
+<h2 id="modalTitle">Thêm nhân sự</h2>
+
+<input id="nameInput" placeholder="Họ và tên">
+<input id="roleInput" placeholder="Chức vụ">
+<input id="teamInput" placeholder="Tên đội" list="teamChoices">
+<datalist id="teamChoices"></datalist>
+
+<div class="modalActions">
+<button type="button" onclick="savePerson()">Lưu nhân sự</button>
+<button type="button" class="secondary" onclick="closePerson()">Hủy</button>
+</div>
+</div>
+</div>
+
 <script>
-(()=>{
-const KEY='crewPlanner_fixed_v3';
-const states=['','L','O','P','K'];
-let data={people:[],teams:['Đội xe ben','Đội xe lu','Đội máy thảm','Đội xe rùa','Đội xe bồn','Đội máy xúc','Bảo trì'],schedules:{}};
+const STORAGE_KEY="crewPlanner_fixed_v3";
+
+let data={
+ people:[],
+ teams:["Đội xe ben","Đội xe lu","Đội máy thảm","Đội xe rùa","Đội xe bồn","Đội máy xúc","Bảo trì"],
+ schedules:{}
+};
+
 let editId=null;
 const $=id=>document.getElementById(id);
+const states=["","L","O","P","K"];
 
-function load(){
+function loadData(){
 try{
-let x=JSON.parse(localStorage.getItem(KEY));
-if(x&&Array.isArray(x.people))data=x
-}catch(e){}
+let saved=localStorage.getItem(STORAGE_KEY);
+if(saved){
+let old=JSON.parse(saved);
+if(old&&Array.isArray(old.people)){
+data.people=old.people;
+data.teams=old.teams||data.teams;
+data.schedules=old.schedules||old.schedule||{};
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
-function monthVal(){return $('month').value||new Date().toISOString().slice(0,7)}
-function days(){let [y,m]=monthVal().split('-').map(Number);return new Date(y,m,0).getDate()}
-function schedKey(){return monthVal()}
-function ensureSchedule(){
-data.schedules[schedKey()] ||= {};
-for(let p of data.people)data.schedules[schedKey()][p.id] ||= Array(days()).fill('');
 }
-function esc(s){
-return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+}catch(e){
+console.log("Không đọc được dữ liệu",e);
 }
-function renderStats(){
-let n=data.people.length,l=0,o=0,p=0;
-ensureSchedule();
-Object.values(data.schedules[schedKey()]).forEach(a=>a.forEach(s=>{if(s==='L')l++;if(s==='O')o++;if(s==='P')p++}));
-$('stats').innerHTML=`<div class="stat"><span>Nhân sự</span><strong>${n}</strong></div><div class="stat"><span>Lượt làm</span><strong>${l}</strong></div><div class="stat"><span>Lượt OFF</span><strong>${o}</strong></div><div class="stat"><span>Nghỉ phép</span><strong>${p}</strong></div>`
 }
+
+function saveData(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+return true;
+}catch(e){
+alert("Không lưu được dữ liệu trên thiết bị.");
+return false;
+}
+}
+
+function monthKey(){
+return $("month").value;
+}
+
+function numberDays(){
+let [y,m]=monthKey().split("-").map(Number);
+return new Date(y,m,0).getDate();
+}
+
+function ensureMonth(){
+let k=monthKey();
+if(!data.schedules[k])data.schedules[k]={};
+data.people.forEach(p=>{
+if(!Array.isArray(data.schedules[k][p.id])){
+data.schedules[k][p.id]=Array(numberDays()).fill("");
+}
+});
+}
+
+function escapeHTML(s){
+return String(s||"").replace(/[&<>"']/g,c=>{
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
 function renderTeamOptions(){
-let teams=[...new Set([...data.teams,...data.people.map(x=>x.team).filter(Boolean)])];
-$('teamFilter').innerHTML='<option value="">Tất cả các đội</option>'+teams.map(t=>`<option>${esc(t)}</option>`).join('');
-$('teamChoices').innerHTML=teams.map(t=>`<option value="${esc(t)}"></option>`).join('')
+let teams=[...new Set([...data.teams,...data.people.map(p=>p.team)])];
+$("teamFilter").innerHTML='<option value="">Tất cả đội</option>'+teams.map(t=>`<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+$("teamChoices").innerHTML=teams.map(t=>`<option value="${escapeHTML(t)}"></option>`).join("");
 }
+
+function renderStats(){
+ensureMonth();
+let l=0,o=0,p=0;
+data.people.forEach(person=>{
+let arr=data.schedules[monthKey()][person.id]||[];
+arr.forEach(v=>{
+if(v==="L")l++;
+if(v==="O")o++;
+if(v==="P")p++;
+});
+});
+$("stats").innerHTML=
+`<div class="stat"><span>Nhân sự</span><strong>${data.people.length}</strong></div>
+<div class="stat"><span>Lượt làm</span><strong>${l}</strong></div>
+<div class="stat"><span>Lượt OFF</span><strong>${o}</strong></div>
+<div class="stat"><span>Nghỉ phép</span><strong>${p}</strong></div>`;
+}
+
 function renderRoster(){
-ensureSchedule();
-let daysN=days(),filter=$('teamFilter').value;
+ensureMonth();
+let filter=$("teamFilter").value;
 let people=data.people.filter(p=>!filter||p.team===filter);
-let html='<table><thead><tr><th>Nhân sự</th>'+Array.from({length:daysN},(_,i)=>`<th>${i+1}</th>`).join('')+'</tr></thead><tbody>';
-for(let person of people){
-let arr=data.schedules[schedKey()][person.id];
-html+=`<tr><td class="person">${esc(person.name)}<small>${esc(person.role)} · ${esc(person.team)}</small></td>`+arr.map((s,i)=>`<td><button class="day ${s}" data-person="${person.id}" data-day="${i}" aria-label="${i+1}: ${s||'trống'}">${s||'·'}</button></td>`).join('')+'</tr>'
+let n=numberDays();
+let html="<table><thead><tr><th>Nhân sự</th>";
+for(let d=1;d<=n;d++)html+=`<th>${d}</th>`;
+html+="</tr></thead><tbody>";
+
+people.forEach(p=>{
+html+=`<tr><td class="person">${escapeHTML(p.name)}<small>${escapeHTML(p.role)} · ${escapeHTML(p.team)}</small></td>`;
+let arr=data.schedules[monthKey()][p.id];
+for(let i=0;i<n;i++){
+let v=arr[i]||"";
+html+=`<td><button class="day ${v}" onclick="changeDay('${p.id}',${i})">${v||"·"}</button></td>`;
 }
-html+='</tbody></table>';
-if(!people.length)html='<div class="empty">Chưa có nhân sự trong đội này.</div>';
-$('roster').innerHTML=html;
-$('roster').querySelectorAll('.day').forEach(b=>b.addEventListener('click',()=>{
-let a=data.schedules[schedKey()][b.dataset.person],i=Number(b.dataset.day);
-a[i]=states[(states.indexOf(a[i])+1)%states.length];
-save();render()
-}))
+html+="</tr>";
+});
+html+="</tbody></table>";
+if(!people.length)html='<div class="empty">Chưa có nhân sự.</div>';
+$("roster").innerHTML=html;
 }
+
+function changeDay(id,i){
+ensureMonth();
+let arr=data.schedules[monthKey()][id];
+arr[i]=states[(states.indexOf(arr[i])+1)%states.length];
+saveData();
+render();
+}
+
 function renderPeople(){
-if(!data.people.length){$('peopleList').innerHTML='<div class="empty">Chưa có nhân sự.</div>';return}
-$('peopleList').innerHTML=data.people.map(p=>`<div style="padding:12px;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><div>${esc(p.role)} · ${esc(p.team)}</div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn secondary" data-edit="${p.id}">Sửa</button><button class="btn danger" data-delete="${p.id}">Xóa</button></div></div>`).join('');
-$('peopleList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openModal(b.dataset.edit));
-$('peopleList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{
-if(confirm('Xóa nhân sự này?')){
-data.people=data.people.filter(p=>p.id!==b.dataset.delete);
-save();render()
+if(!data.people.length){
+$("peopleList").innerHTML='<div class="empty">Chưa có nhân sự.</div>';
+return;
 }
-})
+$("peopleList").innerHTML=data.people.map(p=>
+`<div class="teamrow">
+<b>${escapeHTML(p.name)}</b>
+<div>${escapeHTML(p.role)} · ${escapeHTML(p.team)}</div>
+<div class="toolbar">
+<button class="secondary" onclick="openPerson('${p.id}')">Sửa</button>
+<button class="danger" onclick="deletePerson('${p.id}')">Xóa</button>
+</div></div>`
+).join("");
 }
+
 function renderTeams(){
-let teams=[...new Set([...data.teams,...data.people.map(p=>p.team).filter(Boolean)])];
-$('teamList').innerHTML=teams.map(t=>`<div style="padding:12px;border-bottom:1px solid var(--line)"><b>${esc(t)}</b><div>${data.people.filter(p=>p.team===t).length} nhân sự</div></div>`).join('')||'<div class="empty">Chưa có đội.</div>'
+let teams=[...new Set([...data.teams,...data.people.map(p=>p.team)])];
+$("teamList").innerHTML=teams.map(t=>
+`<div class="teamrow"><b>${escapeHTML(t)}</b>
+<div>${data.people.filter(p=>p.team===t).length} nhân sự</div>
+<button class="secondary" onclick="deleteTeam('${t}')">Xóa đội</button></div>`
+).join("");
 }
-function render(){renderTeamOptions();renderStats();renderRoster();renderPeople();renderTeams()}
-function openModal(id=null){
+
+function render(){
+renderTeamOptions();
+renderStats();
+renderRoster();
+renderPeople();
+renderTeams();
+}
+
+function openPerson(id=null){
 editId=id;
 let p=id?data.people.find(x=>x.id===id):null;
-$('modalTitle').textContent=p?'Sửa nhân sự':'Thêm nhân sự';
-$('nameInput').value=p?.name||'';
-$('roleInput').value=p?.role||'';
-$('teamInput').value=p?.team||'';
-$('modalBackdrop').classList.remove('hidden');
-setTimeout(()=>$('nameInput').focus(),50)
+$("modalTitle").textContent=p?"Sửa nhân sự":"Thêm nhân sự";
+$("nameInput").value=p?p.name:"";
+$("roleInput").value=p?p.role:"";
+$("teamInput").value=p?p.team:"";
+
+$("modalBackdrop").style.display="flex";
+$("modalBackdrop").classList.remove("hidden");
 }
-function closeModal(){
+
+function closePerson(){
+$("modalBackdrop").style.display="none";
+$("modalBackdrop").classList.add("hidden");
 editId=null;
-$('modalBackdrop').classList.add('hidden');
-$('nameInput').value='';
-$('roleInput').value='';
-$('teamInput').value=''
+$("nameInput").value="";
+$("roleInput").value="";
+$("teamInput").value="";
 }
+
 function savePerson(){
-let name=$('nameInput').value.trim(),role=$('roleInput').value.trim(),team=$('teamInput').value.trim();
-if(!name){alert('Vui lòng nhập họ và tên.');$('nameInput').focus();return}
-if(!team){alert('Vui lòng nhập tên đội.');$('teamInput').focus();return}
+let name=$("nameInput").value.trim();
+let role=$("roleInput").value.trim();
+let team=$("teamInput").value.trim();
+
+if(!name){
+alert("Vui lòng nhập họ và tên.");
+return;
+}
+if(!team){
+alert("Vui lòng nhập tên đội.");
+return;
+}
+
 if(editId){
 let p=data.people.find(x=>x.id===editId);
-if(p){p.name=name;p.role=role;p.team=team}
+if(p){p.name=name;p.role=role;p.team=team;}
 }else{
-let id='p'+Date.now()+Math.random().toString(16).slice(2);
+let id="p"+Date.now();
 data.people.push({id,name,role,team});
+}
 if(!data.teams.includes(team))data.teams.push(team);
-for(let key of Object.keys(data.schedules)){
-let [yy,mm]=key.split('-').map(Number);
-data.schedules[key][id]=Array(new Date(yy,mm,0).getDate()).fill('')
-}
-}
-save();
-closeModal();
-render()
-}
-function copyPrev(){
-let [y,m]=monthVal().split('-').map(Number);
-let prev=new Date(y,m-2,1),key=prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0');
-if(!data.schedules[key]){alert('Không tìm thấy lịch tháng trước để sao chép.');return}
-ensureSchedule();
-for(let p of data.people){
-let old=data.schedules[key][p.id]||[];
-data.schedules[schedKey()][p.id]=Array.from({length:days()},(_,i)=>old[i]||'')
-}
-save();render();alert('Đã sao chép lịch tháng trước.')
-}
-function showTab(tab){
-['schedulePanel','peoplePanel','teamsPanel'].forEach(id=>$(id).classList.add('hidden'));
-$(tab+'Panel').classList.remove('hidden')
-}
 
-$('addBtn').addEventListener('click',()=>openModal());
-$('saveBtn').addEventListener('click',savePerson);
-$('cancelBtn').addEventListener('click',closeModal);
-$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modalBackdrop').classList.contains('hidden'))closeModal()});
-$('month').addEventListener('change',render);
-$('teamFilter').addEventListener('change',renderRoster);
-$('copyPrev').addEventListener('click',copyPrev);
-$('scheduleTab').addEventListener('click',()=>showTab('schedule'));
-$('peopleTab').addEventListener('click',()=>showTab('people'));
-$('teamsTab').addEventListener('click',()=>showTab('teams'));
+ensureMonth();
 
-load();
-let now=new Date();
-$('month').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+if(!saveData())return;
+
+closePerson();
 render();
-})();
-</script></body></html>
+}
+
+function deletePerson(id){
+if(!confirm("Bạn có muốn xóa nhân sự này?"))return;
+data.people=data.people.filter(p=>p.id!==id);
+Object.keys(data.schedules).forEach(m=>{
+delete data.schedules[m][id];
+});
+saveData();
+render();
+}
+
+function addTeam(){
+let t=$("newTeam").value.trim();
+if(!t)return alert("Nhập tên đội.");
+if(data.teams.includes(t))return alert("Đội đã tồn tại.");
+data.teams.push(t);
+$("newTeam").value="";
+saveData();
+render();
+}
+
+function deleteTeam(t){
+if(data.people.some(p=>p.team===t)){
+alert("Đội đang có nhân sự. Hãy chuyển nhân sự trước.");
+return;
+}
+if(!confirm("Xóa đội "+t+"?"))return;
+data.teams=data.teams.filter(x=>x!==t);
+saveData();
+render();
+}
+
+function showTab(id){
+["schedulePanel","peoplePanel","teamsPanel"].forEach(x=>$(x).classList.add("hidden"));
+$(id).classList.remove("hidden");
+}
+
+function copyPrevious(){
+let [y,m]=monthKey().split("-").map(Number);
+let prev=new Date(y,m-2,1);
+let pk=prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0");
+
+if(!data.schedules[pk]){
+alert("Không có lịch tháng trước.");
+return;
+}
+if(!confirm("Sao chép lịch tháng trước?"))return;
+
+ensureMonth();
+data.people.forEach(p=>{
+let old=data.schedules[pk][p.id]||[];
+data.schedules[monthKey()][p.id]=Array.from({length:numberDays()},(_,i)=>old[i]||"");
+});
+saveData();
+render();
+}
+
+function backupData(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="backup-nhan-su.json";
+a.click();
+}
+
+function exportCSV(){
+ensureMonth();
+let n=numberDays();
+let rows=[["Họ tên","Chức vụ","Đội",...Array.from({length:n},(_,i)=>i+1)]];
+data.people.forEach(p=>{
+rows.push([p.name,p.role,p.team,...data.schedules[monthKey()][p.id]]);
+});
+let csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="lich-nhan-su.csv";
+a.click();
+}
+
+$("restoreFile").onchange=function(e){
+let f=e.target.files[0];
+if(!f)return;
+let reader=new FileReader();
+reader.onload=function(){
+try{
+data=JSON.parse(reader.result);
+saveData();
+render();
+alert("Khôi phục thành công.");
+}catch(err){
+alert("File không hợp lệ.");
+}
+};
+reader.readAsText(f);
+};
+
+$("modalBackdrop").onclick=function(e){
+if(e.target===$("modalBackdrop"))closePerson();
+};
+
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape")closePerson();
+});
+
+$("month").onchange=render;
+$("teamFilter").onchange=renderRoster;
+
+loadData();
+let now=new Date();
+$("month").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+render();
+</script>
+</body>
+</html>
